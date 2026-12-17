@@ -1043,7 +1043,7 @@ public:
   /**
    * Default timeout duration to use when polling socket for input.
    */
-  static inline constexpr std::chrono::milliseconds poll_timeout_default{1};
+  static inline constexpr std::chrono::milliseconds poll_timeout_default{100};
 
   /**
    * Ctor.
@@ -1344,24 +1344,25 @@ public:
   /**
    * Write input stream contents to socket.
    *
-   * @note A trailing newline is written regardless of whether or not the
-   *  contents of the input stream are terminated with a newline.
-   *
    * @tparam CharT Char type
    * @tparam Trait Char traits
    *
-   * @param in Input stream to read line by line from
+   * @param in Input stream to read from
    * @returns Optional empty on success, with error message on failure
    */
   template <typename CharT, typename Traits>
   auto operator()(std::basic_istream<CharT, Traits>& in) const
   {
-    std::basic_string<CharT, Traits> line;
+    // read buffer + intermediate stream
+    CharT buf[socket_read_size];
     std::basic_stringstream<CharT, Traits> ss;
-    // read until EOF, preserving newlines
-    while (std::getline(in, line) && !in.eof())
-      ss << line << in.widen('\n');
-    // write contents all at once to socket
+    // read until EOF
+    do {
+      in.read(buf, socket_read_size);
+      ss.write(buf, in.gcount());
+    }
+    while (in);
+    // write contents
     return (*this)(ss);
   }
 
