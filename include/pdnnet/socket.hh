@@ -1043,7 +1043,7 @@ public:
   /**
    * Default timeout duration to use when polling socket for input.
    */
-  static inline constexpr std::chrono::milliseconds poll_timeout_default{100};
+  static inline constexpr std::chrono::milliseconds poll_timeout_default{1};
 
   /**
    * Ctor.
