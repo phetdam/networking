@@ -65,10 +65,10 @@ PDNNET_ARG_MAIN
   );
   // wait until the server is running to prevent undefined member access
   while (!server.running());
-  // on WSL Ubuntu 22.04.2 LTS we have to flush stdout otherwise the terminal
-  // does not properly print on a new line + then display the new prompt
+  // on WSL Ubuntu 22.04.2 LTS we have to flush stdout + start new line as
+  // otherwise the terminal won't properly start on a new line
 #ifndef _WIN32
-  std::cout << std::flush;
+  std::cout << std::endl;
 #endif  // _WIN32
   // print address and port for debugging
   std::cout << pdnnet::getpid() << " " << PDNNET_PROGRAM_NAME <<
