@@ -242,7 +242,7 @@ using inet_port_type = in_port_t;
  * Inputs should be in host byte order.
  *
  * @param address Internet address, e.g. `INADDR_ANY`
- * @param port Port number, e.g. `54321`
+ * @param port Port number, e.g. `55555`
  */
 inline auto make_sockaddr_in(inet_addr_type address, inet_port_type port) noexcept
 {
@@ -259,7 +259,7 @@ inline auto make_sockaddr_in(inet_addr_type address, inet_port_type port) noexce
  * Inputs should be in host byte order.
  *
  * @param ent Host entry description
- * @param port Port number, e.g. `54321`
+ * @param port Port number, e.g. `55555`
  */
 inline auto make_sockaddr_in(const hostent* ent, inet_port_type port)
 {
