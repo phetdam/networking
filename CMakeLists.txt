@@ -26,7 +26,7 @@ option(
     PDNNET_INSTALL_MULTI_CONFIG
     "Add per-config lib + bin subdirectories for Windows installations" ON
 )
-option(PDNNET_FETCH_GTEST "Use FetchContent to build local Google Test copy" OFF)
+option(PDNNET_FETCH_GTEST "Use FetchContent to build local GoogleTest copy" OFF)
 
 # update CMake module path for our CMake modules
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
@@ -110,15 +110,15 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # configure compile options
-# note: may want to do this after FetchContent for Google Test as otherwise the
-# compiler options can bleed in and cause Google Test compilation to fail since
+# note: may want to do this after FetchContent for GoogleTest as otherwise the
+# compiler options can bleed in and cause GoogleTest compilation to fail since
 # they started building treating warnings as errors
 pdnnet_config_compile()
 
 # top-level include directory
 set(PDNNET_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-# Google Test [minimum] version to use. allow user override
+# GoogleTest [minimum] version to use. allow user override
 if(NOT PDNNET_GTEST_VERSION)
     set(PDNNET_GTEST_VERSION 1.10.0)
 endif()
@@ -126,15 +126,15 @@ endif()
 if(NOT PDNNET_GTEST_VERSION MATCHES ^[0-9]+\.[0-9]+\.[0-9]+$)
     message(
         FATAL_ERROR
-        "Google Test version ${PDNNET_GTEST_VERSION} invalid; must be of the \
+        "GoogleTest version ${PDNNET_GTEST_VERSION} invalid; must be of the \
 format [major].[minor].[patch]"
     )
 endif()
-# find Google Test to enable testing. also allow use of FetchContent, which is
+# find GoogleTest to enable testing. also allow use of FetchContent, which is
 # convenient for CI/CD workflows or when on a system like Windows where there's
-# no real way to "install" Google Test anywhere and GTEST_ROOT needs to be set.
+# no real way to "install" GoogleTest anywhere and GTEST_ROOT needs to be set.
 if(PDNNET_FETCH_GTEST)
-    message(STATUS "Google Test fetch: Yes")
+    message(STATUS "GoogleTest fetch: Yes")
     # URL prefix to the release archive
     set(
         GTEST_RELEASE_PREFIX
@@ -151,11 +151,11 @@ if(PDNNET_FETCH_GTEST)
         GTEST_ARCHIVE_PATH
         ${GTEST_RELEASE_PREFIX}/${GTEST_ARCHIVE_PREFIX}${PDNNET_GTEST_VERSION}.zip
     )
-    # build Google Test from source as a subdirectory
+    # build GoogleTest from source as a subdirectory
     include(FetchContent)
     message(
         STATUS
-        "Fetching Google Test ${PDNNET_GTEST_VERSION} from ${GTEST_ARCHIVE_PATH}"
+        "Fetching GoogleTest ${PDNNET_GTEST_VERSION} from ${GTEST_ARCHIVE_PATH}"
     )
     FetchContent_Declare(googletest URL ${GTEST_ARCHIVE_PATH})
     # required on Windows to force linking against shared VC++ C runtime
@@ -163,19 +163,20 @@ if(PDNNET_FETCH_GTEST)
         set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
     endif()
     FetchContent_MakeAvailable(googletest)
-    # indicate that Google Test was found
+    # indicate that GoogleTest was found
     set(PDNNET_GTEST_FOUND TRUE)
 else()
-    message(STATUS "Google Test fetch: No")
+    message(STATUS "GoogleTest fetch: No")
     find_package(GTest ${PDNNET_GTEST_VERSION})
     # for consistency when using FetchContent
     set(PDNNET_GTEST_FOUND GTest_FOUND)
 endif()
-# report whether we found Google Test or not
+# report whether we found GoogleTest or not + include the helper module
 if(PDNNET_GTEST_FOUND)
-    message(STATUS "Google Test version: ${GTest_VERSION}")
+    message(STATUS "GoogleTest version: ${GTest_VERSION}")
+    include(GoogleTest)
 else()
-    message(STATUS "Google Test version: None")
+    message(STATUS "GoogleTest version: None")
 endif()
 
 # find Doxygen to enable documentation building
@@ -194,17 +195,19 @@ if(DOXYGEN_FOUND AND DOXYGEN_VERSION VERSION_LESS 1.9.5)
     )
 endif()
 
+include(CTest)
+
 add_subdirectory(include)
 add_subdirectory(src)
 
-# only add tests if Google Test was found
+# only add test subdirectory if GoogleTest was found
 if(PDNNET_GTEST_FOUND)
-    enable_testing()
     add_subdirectory(test)
 else()
     message(
         WARNING
-        "Google Test >=${PDNNET_GTEST_VERSION} not found. No tests will be built."
+        "GoogleTest >=${PDNNET_GTEST_VERSION} not found. No GoogleTest tests "
+"will be built."
     )
 endif()
 
