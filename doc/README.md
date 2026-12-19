@@ -25,7 +25,7 @@ int main()
   auto res = server.start(
     pdnnet::async,
     pdnnet::server_params{}
-      .port(8888)
+      .port(55555)
       .max_pending(16)
   );
   // wait until the server is running to prevent undefined member access
