@@ -189,6 +189,9 @@ PDNNET_ARG_MAIN
     default: _exit(EXIT_SUCCESS);
   }
 #endif  // !defined(PDNNET_BSD_DEFAULT_SOURCE)
+  // print server PID to distinguish instance, e.g. for CTest
+  // note: pid_t is known to never be wider than the native long type
+  printf("%s: PID=%d\n", PDNNET_PROGRAM_NAME, getpid());
   // create and bind socket
   pdnnet_socket sockfd = PDNNET_TCP_SOCKET(AF_INET);
   if (!PDNNET_SOCKET_VALID(sockfd))
