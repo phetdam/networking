@@ -34,7 +34,7 @@ namespace {
  * @tparam TestType Test class type
  */
 template <typename TestType>
-class ConnectionTest : public ::testing::Test {
+class EchoServerTest : public ::testing::Test {
 public:
   /**
    * Number of pending connections allowed in connection backlog.
@@ -97,7 +97,7 @@ protected:
 };
 
 /**
- * Convenience macro for defining a connection test type/test input type.
+ * Convenience macro for defining an `echoserver` test type/test input type.
  *
  * The number of max pending connections is `connections_` minus 1.
  *
@@ -106,8 +106,8 @@ protected:
  * @param connections_ Number of connections made. If zero, then the number of
  *  connections used by a test will be `std::thread::hardware_concurrency()`.
  */
-#define CONNECTION_TEST(type, timeout_, connections_) \
-  class type : public ConnectionTest<type> { \
+#define ECHO_SERVER_TEST(type, timeout_, connections_) \
+  class type : public EchoServerTest<type> { \
   public: \
     auto connections() const noexcept \
     { \
@@ -139,20 +139,20 @@ protected:
 /**
  * Single connection.
  */
-CONNECTION_TEST(OneConnectTest, 1000ms, 1U);
+ECHO_SERVER_TEST(OneConnectTest, 1000ms, 1U);
 
 /**
  * Connections equal to `std::thread::hardware_concurrency()`.
  */
-CONNECTION_TEST(AllThreadsTest, 2000ms, 0U);
+ECHO_SERVER_TEST(AllThreadsTest, 2000ms, 0U);
 
 /**
  * 100 connections to increase server loead.
  */
-CONNECTION_TEST(LoadTest, 5000ms, 100U);
+ECHO_SERVER_TEST(LoadTest, 5000ms, 100U);
 
 TYPED_TEST_SUITE(
-  ConnectionTest,
+  EchoServerTest,
   PDNNET_IDENTITY(::testing::Types<OneConnectTest, AllThreadsTest, LoadTest>)
 );
 
@@ -338,7 +338,7 @@ TEST_F(MultiConnectionTest, AllThreadsTest)
  *  is just a `write()` of zero. On native Windows there is absolutely no issue
  *  (or the incidence is extremely rare) in comparison to WSL1.
  */
-TYPED_TEST(ConnectionTest, Test)
+TYPED_TEST(EchoServerTest, Test)
 {
   using future_type = std::future<std::string>;
   using value_type = decltype(std::declval<future_type>().get());
