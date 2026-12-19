@@ -25,11 +25,7 @@
 #include <unistd.h>
 
 #include <errno.h>
-#include <float.h>
-#include <limits.h>
-#include <math.h>
 #include <stdbool.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,7 +38,6 @@
 #define PDNNET_ADD_CLIOPT_MAX_CONNECT
 
 #include "pdnnet/cliopt.h"
-#include "pdnnet/common.h"
 #include "pdnnet/error.h"
 #include "pdnnet/features.h"
 #include "pdnnet/inet.h"
