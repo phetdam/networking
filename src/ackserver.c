@@ -193,7 +193,9 @@ PDNNET_ARG_MAIN
 #endif  // !defined(PDNNET_BSD_DEFAULT_SOURCE)
   // dup stdin to /dev/null. as a daemon we can't write to its stdin anyways
   // interactively and we don't want other processes that may have launched the
-  // original parent to wait on the stdin descriptor until termination
+  // original parent to wait on the stdin descriptor until termination. see
+  // section 1.7 "How do I get my program to act like a daemon?" from
+  // https://www.faqs.org/faqs/unix-faq/programmer/faq/
   {
     int nul = open("/dev/null", O_RDONLY);
     if (nul < 0)
