@@ -22,6 +22,7 @@
  * - `HOST`
  * - `PORT`
  * - `PATH`
+ * - `LOG_FILE`
  * - `MESSAGE_BYTES`
  * - `MAX_CONNECT`
  * - `TIMEOUT`
@@ -37,6 +38,7 @@
 
 #include "pdnnet/cliopt/common.h"
 #include "pdnnet/cliopt/opt_host.h"
+#include "pdnnet/cliopt/opt_log_file.h"
 #include "pdnnet/cliopt/opt_max_connect.h"
 #include "pdnnet/cliopt/opt_message_bytes.h"
 #include "pdnnet/cliopt/opt_path.h"
@@ -184,6 +186,8 @@ pdnnet_cliopt_parse_args(int argc, PDNNET_SA(In) char **argv) PDNNET_NOEXCEPT
     PDNNET_CLIOPT_PORT_PARSE_CASE(argc, argv, i)
     // path to host resource
     PDNNET_CLIOPT_PATH_PARSE_CASE(argc, argv, i)
+    // log file
+    PDNNET_CLIOPT_LOG_FILE_PARSE_CASE(argc, argv, i)
     // read/write or recv/send message bytes
     PDNNET_CLIOPT_MESSAGE_BYTES_PARSE_CASE(argc, argv, i)
     // max number of accepted connections
@@ -204,6 +208,7 @@ pdnnet_cliopt_parse_args(int argc, PDNNET_SA(In) char **argv) PDNNET_NOEXCEPT
 #undef PDNNET_CLIOPT_HOST_PARSE_CASE
 #undef PDNNET_CLIOPT_PORT_PARSE_CASE
 #undef PDNNET_CLIOPT_PATH_PARSE_CASE
+#undef PDNNET_CLIOPT_LOG_FILE_PARSE_CASE
 #undef PDNNET_CLIOPT_MESSAGE_BYTES_PARSE_CASE
 #undef PDNNET_CLIOPT_MAX_CONNECT_PARSE_CASE
 #undef PDNNET_CLIOPT_TIMEOUT_PARSE_CASE
@@ -247,6 +252,11 @@ pdnnet_cliopt_internal_print_usage(
       PDNNET_CLIOPT_HOST_USAGE
       PDNNET_CLIOPT_PORT_USAGE
       PDNNET_CLIOPT_PATH_USAGE
+// pad log file option description if provided
+#ifdef PDNNET_ADD_CLIOPT_LOG_FILE
+      "\n"
+#endif  // PDNNET_ADD_CLIOPT_LOG_FILE
+      PDNNET_CLIOPT_LOG_FILE_USAGE
 // pad message bytes option description if provided
 #ifdef PDNNET_ADD_CLIOPT_MESSAGE_BYTES
       "\n"
@@ -273,6 +283,7 @@ pdnnet_cliopt_internal_print_usage(
 #undef PDNNET_CLIOPT_HOST_USAGE
 #undef PDNNET_CLIOPT_PORT_USAGE
 #undef PDNNET_CLOPT_PATH_USAGE
+#undef PDNNET_CLIOPT_LOG_FILE_USAGE
 #undef PDNNET_CLIOPT_MESSAGE_BYTES_USAGE
 #undef PDNNET_CLIOPT_MAX_CONNECT_USAGE
 #undef PDNNET_CLIOPT_TIMEOUT_USAGE
