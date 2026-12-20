@@ -18,6 +18,7 @@
 #endif  // PDNNET_UNIX
 
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -34,6 +35,7 @@
 #define PDNNET_ADD_CLIOPT_VERBOSE
 #define PDNNET_ADD_CLIOPT_PORT
 #define PDNNET_CLIOPT_PORT_DEFAULT 55555
+#define PDNNET_ADD_CLIOPT_LOG_FILE
 #define PDNNET_ADD_CLIOPT_MESSAGE_BYTES
 #define PDNNET_ADD_CLIOPT_MAX_CONNECT
 
@@ -189,9 +191,48 @@ PDNNET_ARG_MAIN
     default: _exit(EXIT_SUCCESS);
   }
 #endif  // !defined(PDNNET_BSD_DEFAULT_SOURCE)
-  // print server PID to distinguish instance, e.g. for CTest
+  // dup stdin to /dev/null. as a daemon we can't write to its stdin anyways
+  // interactively and we don't want other processes that may have launched the
+  // original parent to wait on the stdin descriptor until termination
+  {
+    int nul = open("/dev/null", O_RDONLY);
+    if (nul < 0)
+      PDNNET_ERRNO_EXIT(errno, "open() of /dev/null failed");
+    if (dup2(nul, STDIN_FILENO) < 0)
+      PDNNET_ERRNO_EXIT(errno, "dup2() of STDIN_FILENO failed");
+  }
+  // if log file provided
+  if (PDNNET_CLIOPT(log_file)) {
+    // open descriptor to log file (truncates)
+    int logfd = open(
+      PDNNET_CLIOPT(log_file),
+      O_CREAT | O_WRONLY | O_TRUNC,
+      S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH
+    );
+    if (logfd < 0)
+      PDNNET_ERRNO_EXIT_EX(
+        errno,
+        "open() of log file %s failed",
+        PDNNET_CLIOPT(log_file)
+      );
+    // get file stream for logfd
+    FILE* logf = fdopen(logfd, "w");
+    if (!logf)
+      PDNNET_ERRNO_EXIT(errno, "fdopen() of log file descriptor failed");
+    // dup stdout, stderr to logfd. this also closes stdout, stderr and
+    // prevents processes waiting on stdout, stderr descriptors, in particular
+    // CTest, which we like to use for testing. see the comment:
+    // https://gitlab.kitware.com/cmake/cmake/-/work_items/16502#note_272850
+    if (dup2(logfd, STDOUT_FILENO) < 0)
+      PDNNET_ERRNO_EXIT(errno, "dup2() of STDOUT_FILENO failed");
+    if (dup2(logfd, STDERR_FILENO) < 0)
+      PDNNET_ERRNO_EXIT(errno, "dup2() of STDERR_FILENO failed");
+  }
+  // write server PID to distinguish instance, e.g. for CTest
   // note: pid_t is known to never be wider than the native long type
+  // note: flush output to prevent it lingering in buffer
   printf("%s: PID=%d\n", PDNNET_PROGRAM_NAME, getpid());
+  fflush(stdout);
   // create and bind socket
   pdnnet_socket sockfd = PDNNET_TCP_SOCKET(AF_INET);
   if (!PDNNET_SOCKET_VALID(sockfd))
