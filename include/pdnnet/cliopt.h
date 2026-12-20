@@ -198,6 +198,16 @@ pdnnet_cliopt_parse_args(int argc, PDNNET_SA(In) char **argv) PDNNET_NOEXCEPT
   return true;
 }
 
+// don't pollute namespace with option parsing macros. these are usually not
+// helpful for the user anyways and are implementation details
+#undef PDNNET_CLIOPT_VERBOSE_PARSE_CASE
+#undef PDNNET_CLIOPT_HOST_PARSE_CASE
+#undef PDNNET_CLIOPT_PORT_PARSE_CASE
+#undef PDNNET_CLIOPT_PATH_PARSE_CASE
+#undef PDNNET_CLIOPT_MESSAGE_BYTES_PARSE_CASE
+#undef PDNNET_CLIOPT_MAX_CONNECT_PARSE_CASE
+#undef PDNNET_CLIOPT_TIMEOUT_PARSE_CASE
+
 /**
  * Internal function for printing program usage.
  *
@@ -220,12 +230,37 @@ pdnnet_cliopt_internal_print_usage(
     "Options:\n"
     "\n"
     "  -h, --help            Print this usage\n"
+// pad verbose option description if provided
+#ifdef PDNNET_ADD_CLIOPT_VERBOSE
+      "\n"
+#endif  // PDNNET_ADD_CLIOPT_VERBOSE
       PDNNET_CLIOPT_VERBOSE_USAGE
+// only pad if any of the single-line options are following
+#ifdef PDNNET_ADD_CLIOPT_VERBOSE
+#if defined(PDNNET_CLIOPT_HOST_USAGE) || \
+    defined(PDNNET_CLIOPT_PORT_USAGE) || \
+    defined(PDNNET_CLIOPT_PATH_USAGE)
+      "\n"
+#endif  // defined(PDNNET_CLIOPT_HOST_USAGE) ||
+        // defined(PDNNET_CLIOPT_PORT_USAGE) ||
+        // defined(PDNNET_CLIOPT_PATH_USAGE)
+#endif  // PDNNET_ADD_CLIOPT_VERBOSE
       PDNNET_CLIOPT_HOST_USAGE
       PDNNET_CLIOPT_PORT_USAGE
       PDNNET_CLIOPT_PATH_USAGE
+// pad message bytes option description if provided
+#ifdef PDNNET_ADD_CLIOPT_MESSAGE_BYTES
+      "\n"
+#endif  // PDNNET_ADD_CLIOPT_MESSAGE_BYTES
       PDNNET_CLIOPT_MESSAGE_BYTES_USAGE
+// pad max connections option description if provided
+#ifdef PDNNET_ADD_CLIOPT_MAX_CONNECT
+      "\n"
+#endif  // PDNNET_ADD_CLIOPT_MAX_CONNECT
       PDNNET_CLIOPT_MAX_CONNECT_USAGE
+#ifdef PDNNET_ADD_CLIOPT_TIMEOUT
+      "\n"
+#endif  // PDNNET_ADD_CLIOPT_TIMEOUT
       PDNNET_CLIOPT_TIMEOUT_USAGE,
     PDNNET_PROGRAM_NAME,
     desc,
