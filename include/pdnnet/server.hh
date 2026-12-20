@@ -241,8 +241,7 @@ public:
    *
    * @note This function is *not* thread safe.
    *
-   * @param port Port number in host byte order, zero for the next free port
-   * @param max_connect Maximum number of connections to accept
+   * @param params Start parameters, e.g. port number, max connections, etc.
    * @param background `true` to run in a background thread, `false` to block
    * @returns `EXIT_SUCCESS` on success, `EXIT_FAILURE` on failure
    */

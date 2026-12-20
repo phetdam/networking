@@ -988,8 +988,6 @@ inline bool wait_pollin(socket_handle handle, Rep timeout)
  * Useful for waiting until the `POLLIN` event has occurred for the socket.
  *
  * @param handle Socket handle
- * @param timeout Timeout in milliseconds to block for when waiting. If zero,
- *  returns immediately, and if negative, timeout is infinite.
  * @returns `true` if `POLLIN` has occurred, `false` if timed out
  */
 inline bool wait_pollin(socket_handle handle)
