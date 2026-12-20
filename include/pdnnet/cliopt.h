@@ -228,7 +228,6 @@ pdnnet_cliopt_internal_print_usage(
     "\n"
     "%s%s"
     "Options:\n"
-    "\n"
     "  -h, --help            Print this usage\n"
 // pad verbose option description if provided
 #ifdef PDNNET_ADD_CLIOPT_VERBOSE
