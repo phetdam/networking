@@ -93,8 +93,8 @@ static bool PDNNET_CLIOPT(print_usage) = false;
  *    Maximum value for an arithmetic-valued command-line option. Not all
  *    command-line options have maximum values and should be defined as needed.
  *
- * Below are additional macros that are defined when `PDNNET_CLIOPT_<ARG>` are
- * defined, but which should not be redefined by the user. Any macros not
+ * Below are additional macros that are defined when `PDNNET_ADD_CLIOPT_<ARG>`
+ * is defined but which should not be redefined by the user. Any macros not
  * documented below are to be considered internal and should not be redefined.
  *
  * These should all be defined in a `pdnnet/cliopt/opt_<arg>.h` header, where
