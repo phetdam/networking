@@ -59,7 +59,6 @@ namespace {
  * client will be printed to standard output.
  *
  * @param sockfd Client socket file descriptor to own
- * @returns 0 on success, -EINVAL if argument invalid, -errno on error
  */
 void handle_client(pdnnet::socket_handle sockfd)
 {
@@ -129,6 +128,9 @@ PDNNET_ARG_MAIN
 #ifdef PDNNET_UNIX
   pdnnet::daemonize();
 #endif  // PDNNET_UNIX
+  // write server PID to distinguish instance, e.g. for CTest
+  // note: flush output to prevent it lingering in buffer
+  std::cout << PDNNET_PROGRAM_NAME << ": PID: " << pdnnet::getpid() << std::endl;
   // create owned socket handle and address
   pdnnet::unique_socket socket{AF_INET, SOCK_STREAM};
   auto addr = pdnnet::make_sockaddr_in(INADDR_ANY, PDNNET_CLIOPT(port));
