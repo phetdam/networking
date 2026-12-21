@@ -24,6 +24,10 @@ if(UNIX)
     foreach(prog ackclient ackserver)
         add_test(NAME ${prog}_h COMMAND ${prog} -h)
         add_test(NAME ${prog}_help COMMAND ${prog} --help)
+        set_tests_properties(
+            ${prog}_h ${prog}_help PROPERTIES
+            PASS_REGULAR_EXPRESSION "Usage: ${prog}"
+        )
     endforeach()
     # test standard ack client/server config
     # start ackserver on port 50000. output is redirected to a log file so we
