@@ -24,6 +24,7 @@ if(UNIX)
     foreach(prog ackclient ackserver)
         add_test(NAME ${prog}_h COMMAND ${prog} -h)
         add_test(NAME ${prog}_help COMMAND ${prog} --help)
+        # TODO: may remove once we have cliopt_test
         set_tests_properties(
             ${prog}_h ${prog}_help PROPERTIES
             PASS_REGULAR_EXPRESSION "Usage: ${prog}"
@@ -32,7 +33,7 @@ if(UNIX)
     # test standard ack client/server config
     # start ackserver on port 50000. output is redirected to a log file so we
     # can capture the reported PID + prevent CTest from waiting for stdout,
-    # stderr EOF, from child process descriptors. see
+    # stderr EOF, from child process descriptors. for details see
     # https://gitlab.kitware.com/cmake/cmake/-/work_items/16502#note_272850
     # note: running verbosely so we get more logging
     add_test(
