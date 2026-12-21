@@ -161,7 +161,7 @@ pdnnet_cliopt_check_log_file(const char* arg) PDNNET_NOEXCEPT
   // get full path name
   char* dir_path = realpath(orig_dir, NULL);
   if (!dir_path) {
-    fprintf(stderr, "Error: realpath(): %s", strerror(errno));
+    fprintf(stderr, "Error: realpath(): %s\n", strerror(errno));
     return false;
   }
   // check directory
