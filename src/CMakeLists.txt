@@ -30,28 +30,44 @@ if(UNIX)
     # can capture the reported PID + prevent CTest from waiting for stdout,
     # stderr EOF, from child process descriptors. see
     # https://gitlab.kitware.com/cmake/cmake/-/work_items/16502#note_272850
-    #[=[
+    # note: running verbosely so we get more logging
     add_test(
-        NAME ackserver_1_start
+        NAME ackserver_start
         COMMAND ackserver
                     -v -p 50000
-                    -l $<TARGET_FILE_DIR:ackserver>/ackserver_1.log
+                    -l $<TARGET_FILE_DIR:ackserver>/ackserver.log
     )
     set_tests_properties(
-        ackserver_start_1 PROPERTIES
-        FIXTURES_SETUP ackserver_1
+        ackserver_start PROPERTIES
+        FIXTURES_SETUP ackserver
     )
-    ]=]
-    # TODO: start ackclient on port 50000 and read from stdin
-    # TODO: stop ackserver running on port 50000. use CMake script to read the
-    # log file, look for PID=[0-9]+, and then call kill <PID>. if we support
-    # Windows we would use taskkill /pid <PID> instead
-    #[=[
+    # test sending ackclient payloads to ackserver
+    foreach(i RANGE 1 3)
+        add_test(
+            NAME ackclient_send_${i}
+            COMMAND ${CMAKE_COMMAND}
+                    -DACKCLIENT=$<TARGET_FILE:ackclient>
+                    -DACKCLIENT_INPUT=${PROJECT_SOURCE_DIR}/test/ack_payload_${i}
+                    -P ${PROJECT_SOURCE_DIR}/test/ackclient_send.cmake
+                    -- -p 50000
+        )
+        set_tests_properties(
+            ackclient_send_${i} PROPERTIES
+            FIXTURES_REQUIRED ackserver
+            PASS_REGULAR_EXPRESSION "Acknowledged message received"
+        )
+    endforeach()
+    # stop ackserver running on port 50000 with the PID specified in the log
     add_test(
-        NAME ackserver_1_stop
-        COMMAND
+        NAME ackserver_stop
+        COMMAND ${CMAKE_COMMAND}
+                -DACKSERVER_LOG=$<TARGET_FILE_DIR:ackserver>/ackserver.log
+                -P ${PROJECT_SOURCE_DIR}/test/ackserver_stop.cmake
     )
-    ]=]
+    set_tests_properties(
+        ackserver_stop PROPERTIES
+        FIXTURES_CLEANUP ackserver
+    )
 endif()
 # C++ toy acknowledgment client
 add_executable(ackclient++ ackclient++.cc)
