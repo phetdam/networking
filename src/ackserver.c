@@ -175,22 +175,29 @@ event_loop(int sockfd)
   return EXIT_SUCCESS;
 }
 
-PDNNET_ARG_MAIN
+/**
+ * Redirect standard file descriptors to `/dev/null` or a log file.
+ *
+ * This function uses `dup2()` to duplicate a target file descriptor onto an
+ * extant file descriptor, closing the original descriptor. For `stdin` we
+ * ensure its descriptor is from `/dev/null` as when running as a daemon we
+ * won't be able to pipe to `stdin` anyways. For `stdout` and `stderr`, if a
+ * log file is provided, the log file descriptor is `dup2()`ed onto their
+ * corresponding descriptors, which redirects `printf()` and other calls to the
+ * the log file while also ensuring any caller that is waiting for `stdout`
+ * and `stderr` descriptors to be closed is not blocked.
+ *
+ * The latter point is especially relevant when using CTest for test automation
+ * as CTest waits for child `stdout` and `stderr` descriptors to close before
+ * terminating. This means `fork()` children that haven't closed the 1 and 2
+ * file descriptors will cause CTest to block indefinitely. For details, see
+ * https://gitlab.kitware.com/cmake/cmake/-/work_items/16502#note_272850.
+ *
+ * @returns Log file `FILE*` opened for write (`NULL` if no log file)
+ */
+FILE*
+dup_std_fds()
 {
-  PDNNET_CLIOPT_PARSE_OPTIONS();
-  // run in background as a daemon automatically
-#if defined(PDNNET_BSD_DEFAULT_SOURCE)
-  if (daemon(true, true) < 0)
-    PDNNET_ERRNO_EXIT(errno, "daemon() failed");
-#else
-  // fallback using fork() call
-  switch (fork()) {
-    case -1: PDNNET_ERRNO_EXIT(errno, "fork() failed");
-    case  0: break;
-    // parent exits immediately to orphan child
-    default: _exit(EXIT_SUCCESS);
-  }
-#endif  // !defined(PDNNET_BSD_DEFAULT_SOURCE)
   // dup stdin to /dev/null. as a daemon we can't write to its stdin anyways
   // interactively and we don't want other processes that may have launched the
   // original parent to wait on the stdin descriptor until termination. see
@@ -229,11 +236,38 @@ PDNNET_ARG_MAIN
       PDNNET_ERRNO_EXIT(errno, "dup2() of STDOUT_FILENO failed");
     if (dup2(logfd, STDERR_FILENO) < 0)
       PDNNET_ERRNO_EXIT(errno, "dup2() of STDERR_FILENO failed");
+    // return log file stream so avoid resource leak
+    // note: logfd owned by logf so just fclose() logf
+    return logf;
   }
+  // no log file
+  return NULL;
+}
+
+PDNNET_ARG_MAIN
+{
+  PDNNET_CLIOPT_PARSE_OPTIONS();
+  // run in background as a daemon automatically
+#if defined(PDNNET_BSD_DEFAULT_SOURCE)
+  if (daemon(true, true) < 0)
+    PDNNET_ERRNO_EXIT(errno, "daemon() failed");
+#else
+  // fallback using fork() call
+  switch (fork()) {
+    case -1: PDNNET_ERRNO_EXIT(errno, "fork() failed");
+    case  0: break;
+    // parent exits immediately to orphan child
+    default: _exit(EXIT_SUCCESS);
+  }
+#endif  // !defined(PDNNET_BSD_DEFAULT_SOURCE)
+  // duplicate 0, 1, 2 file descriptors to /dev/null and log file. if there is
+  // no log file, 1 + 2 file descriptors will be left untouched
+  // note: ignoring returned FILE* since we can't fclose() it later anyways
+  dup_std_fds();
   // write server PID to distinguish instance, e.g. for CTest
   // note: pid_t is known to never be wider than the native long type
   // note: flush output to prevent it lingering in buffer
-  printf("%s: PID=%d\n", PDNNET_PROGRAM_NAME, getpid());
+  printf("%s: PID: %d\n", PDNNET_PROGRAM_NAME, getpid());
   fflush(stdout);
   // create and bind socket
   pdnnet_socket sockfd = PDNNET_TCP_SOCKET(AF_INET);
